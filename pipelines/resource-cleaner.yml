@@ -6,6 +6,11 @@ trigger:
     include:
       - main
 
+pr:
+  branches:
+    include:
+      - main
+
 schedules:
 - cron: "*/10 0 * * *"
   displayName: Daily midnight cleanup
