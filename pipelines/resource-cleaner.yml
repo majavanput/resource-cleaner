@@ -1,6 +1,11 @@
 # This pipeline deletes Azure resources in resource groups every 24 hours. This is to prevent high Azure costs.
 name: Cleanup-Resources-$(Date:yyyyMMdd)
 
+trigger:
+  branches:
+    include:
+      - main
+
 schedules:
 - cron: "*/10 0 * * *"
   displayName: Daily midnight cleanup
