@@ -1,5 +1,15 @@
-# This pipeline deletes ALL Azure resources in ALL resource groups every 24 hours. This is to prevent high Azure costs.
+# This pipeline deletes Azure resources in resource groups every 24 hours. This is to prevent high Azure costs.
 name: Cleanup-Resources-$(Date:yyyyMMdd)
+
+trigger:
+  branches:
+    include:
+      - main
+
+pr:
+  branches:
+    include:
+      - main
 
 schedules:
 - cron: "*/10 0 * * *"
@@ -13,6 +23,7 @@ pool:
   vmImage: ubuntu-latest
 
 variables:
+  - group: 'ResourceCleaner'
   - name: AZURE_SERVICE_CONNECTION
     value: 'service-connection'
 
@@ -24,7 +35,9 @@ stages:
     displayName: 'Delete Resources'
     steps:
     - task: AzureCLI@2
-      displayName: 'Delete all resources in the resource groups'    
+      displayName: 'Delete resources in the resource groups'
+      env:
+        RESOURCE_GROUP_EXCLUDE: $(ResourceGroupExclude)      
       inputs:
         azureSubscription: '$(AZURE_SERVICE_CONNECTION)'
         scriptType: 'bash'

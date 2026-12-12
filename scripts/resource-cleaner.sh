@@ -1,8 +1,19 @@
-# This script deletes ALL Azure resources in ALL resource groups.
-# List all resource groups and remove the exluded ones
-resource_groups=$(az group list --query "[].name" -o tsv)        
+# This script deletes Azure resources in resource groups.
+# List all resource groups
+resource_groups=$(az group list --query "[].name" -o tsv)    
+    
+# Ignore whitespace used to format the comma-separated exclusion list.
+excluded_resource_groups=",${RESOURCE_GROUP_EXCLUDE//[[:space:]]/},"
 
 for rg in $resource_groups; do
+    # Match the resource group name as a complete comma-separated entry.
+    case "$excluded_resource_groups" in
+        *,"$rg",*)
+            printf "Skipping excluded resource group: %s\n" "$rg"
+            continue
+            ;;
+    esac
+
     # List all resource IDs in the resource group
     resource_ids=$(az resource list --resource-group "$rg" --query "[].id" --output tsv)
 
