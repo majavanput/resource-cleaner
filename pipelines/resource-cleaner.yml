@@ -12,8 +12,8 @@ pr:
       - main
 
 schedules:
-- cron: "*/10 0 * * *"
-  displayName: Daily midnight cleanup
+- cron: "0 1 * * *" # Every day at 1:00 AM UTC
+  displayName: Daily cleanup
   branches:
     include:
       - main
